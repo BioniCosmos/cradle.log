@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ComponentProps } from 'svelte'
+  import type { PointerEventHandler } from 'svelte/elements'
   import { Drawer as DrawerPrimitive } from 'vaul-svelte'
   import type { WithoutChildrenOrChild } from '#lib/utils.ts'
   import { cn } from '#lib/utils.ts'
@@ -15,6 +16,12 @@
   }: DrawerPrimitive.ContentProps & {
     portalProps?: WithoutChildrenOrChild<ComponentProps<typeof DrawerPortal>>
   } = $props()
+
+  const stopPropagationOfEventFromInput: PointerEventHandler<HTMLDivElement> = (e) => {
+    if (e.target instanceof HTMLInputElement) {
+      e.stopPropagation()
+    }
+  }
 </script>
 
 <DrawerPortal {...portalProps}>
@@ -27,6 +34,7 @@
       className,
     )}
     {...restProps}
+    onpointerdowncapture={stopPropagationOfEventFromInput}
   >
     <div
       class="mx-auto mt-4 hidden h-1 w-[100px] shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block"
