@@ -27,8 +27,8 @@ pub struct Misc {
 }
 
 pub struct SleepIn<'a> {
-    pub sleep_hours: Option<f32>,
-    pub sleep_quality: Option<i16>,
+    pub hours: Option<f32>,
+    pub quality: Option<i16>,
     pub source: SleepSource,
     pub time: Timestamp,
     pub tz: &'a str,
@@ -36,8 +36,8 @@ pub struct SleepIn<'a> {
 
 pub struct Sleep {
     pub id: Uuid,
-    pub sleep_hours: Option<f32>,
-    pub sleep_quality: Option<i16>,
+    pub hours: Option<f32>,
+    pub quality: Option<i16>,
     pub source: SleepSource,
     pub time: Timestamp,
     pub tz: String,

@@ -39,8 +39,8 @@ pub mod log {
             repo::sleep::create(
                 tx.as_mut(),
                 SleepIn {
-                    sleep_hours: params.sleep_hours,
-                    sleep_quality: params.sleep_quality,
+                    hours: params.sleep_hours,
+                    quality: params.sleep_quality,
                     source: Default::default(),
                     time,
                     tz,

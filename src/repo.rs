@@ -26,10 +26,10 @@ pub mod sleep {
 
     pub async fn create(db: impl PgExecutor<'_>, x: SleepIn<'_>) -> Result<()> {
         query!(
-            "INSERT INTO sleep (sleep_hours, sleep_quality, source, time, tz)
+            "INSERT INTO sleep (hours, quality, source, time, tz)
                 VALUES ($1, $2, $3, $4, $5)",
-            x.sleep_hours,
-            x.sleep_quality,
+            x.hours,
+            x.quality,
             x.source as _,
             x.time as _,
             x.tz,
@@ -59,7 +59,7 @@ pub mod log {
               SELECT
                 date,
                 json_arrayagg(
-                  json_object('time': time, 'tz': tz, 'hours': sleep_hours, 'quality': sleep_quality)
+                  json_object('time': time, 'tz': tz, 'hours': hours, 'quality': quality)
                   ORDER BY time
                 ) records
               FROM sleep GROUP BY date

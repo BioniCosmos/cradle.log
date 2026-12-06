@@ -10,8 +10,8 @@ CREATE TABLE misc (
 
 CREATE TABLE sleep (
   id UUID DEFAULT uuidv7() PRIMARY KEY,
-  sleep_hours real CHECK (sleep_hours BETWEEN 0 AND 24),
-  sleep_quality smallint CHECK (sleep_quality BETWEEN 1 AND 5),
+  hours real CHECK (hours BETWEEN 0 AND 24),
+  quality smallint CHECK (quality BETWEEN 1 AND 5),
   source TEXT NOT NULL CHECK (source = 'manual') DEFAULT 'manual',
   time timestamptz NOT NULL,
   tz text NOT NULL,
