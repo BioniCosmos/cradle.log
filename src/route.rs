@@ -12,22 +12,27 @@ use tracing::error;
 
 use crate::{
     svc,
-    types::{Context, LogInParams},
+    types::{Context, Log, LogIn},
 };
 
 pub fn init(ctx: Context) -> Router {
     Router::new()
         .route("/api/log", routing::post(create_log))
+        .route("/api/log", routing::get(query_logs))
         .layer(TraceLayer::new_for_http())
         .with_state(Arc::new(ctx))
 }
 
 pub async fn create_log(
     State(ctx): State<Arc<Context>>,
-    Json(params): Json<LogInParams>,
+    Json(params): Json<LogIn>,
 ) -> Result<StatusCode, Error> {
     svc::log::create(&ctx, params).await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+pub async fn query_logs(State(ctx): State<Arc<Context>>) -> Result<Json<Vec<Log>>, Error> {
+    Ok(Json(svc::log::query(&ctx).await?))
 }
 
 #[derive(Debug)]

@@ -1,17 +1,20 @@
 use anyhow::{Context as _, Result};
+use jiff::{ZonedDateTime, tz::TimeZone};
 use jiff_sqlx::ToSqlx as _;
 use tracing::instrument;
 
 use crate::{
     repo,
-    types::{Context, LogInParams, MiscIn, SleepIn},
+    types::{
+        Context, Log, LogIn, LogMisc, LogRow, LogRowMisc, LogRowSleep, LogSleep, MiscIn, SleepIn,
+    },
 };
 
 pub mod log {
     use super::*;
 
     #[instrument(err, skip(ctx))]
-    pub async fn create(ctx: &Context, params: LogInParams) -> Result<()> {
+    pub async fn create(ctx: &Context, params: LogIn) -> Result<()> {
         let time = params.time.timestamp().to_sqlx();
         let tz = params
             .time
@@ -48,5 +51,50 @@ pub mod log {
 
         tx.commit().await?;
         Ok(())
+    }
+
+    pub async fn query(ctx: &Context) -> Result<Vec<Log>> {
+        let logs = repo::log::query(&ctx.db)
+            .await?
+            .into_iter()
+            .map(|LogRow { date, misc, sleep }| Log {
+                date: date.to_jiff(),
+                misc: misc
+                    .into_inner()
+                    .into_iter()
+                    .map(
+                        |LogRowMisc {
+                             time,
+                             tz,
+                             mood,
+                             behaviours,
+                             notes,
+                         }| LogMisc {
+                            time: ZonedDateTime::new(time.to_jiff(), TimeZone::get(&tz).unwrap()),
+                            mood,
+                            behaviours,
+                            notes,
+                        },
+                    )
+                    .collect(),
+                sleep: sleep
+                    .into_inner()
+                    .into_iter()
+                    .map(
+                        |LogRowSleep {
+                             time,
+                             tz,
+                             hours,
+                             quality,
+                         }| LogSleep {
+                            time: ZonedDateTime::new(time.to_jiff(), TimeZone::get(&tz).unwrap()),
+                            hours,
+                            quality,
+                        },
+                    )
+                    .collect(),
+            })
+            .collect();
+        Ok(logs)
     }
 }
