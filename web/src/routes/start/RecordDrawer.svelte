@@ -4,7 +4,7 @@
   import { Checkbox as CheckboxPrimitive } from 'bits-ui'
   import type { Attachment } from 'svelte/attachments'
   import type { EventHandler } from 'svelte/elements'
-  import { createLog, type Log } from '#lib/api.ts'
+  import { createLog, type LogIn } from '#lib/api.ts'
   import Rating from '#lib/components/Rating.svelte'
   import { Button } from '#lib/components/ui/button/index.ts'
   import { Checkbox } from '#lib/components/ui/checkbox/index.ts'
@@ -23,7 +23,7 @@
     { value: 'irregular-meals', label: 'Irregular meals' },
     { value: 'stress', label: 'Stress' },
   ]
-  let log = $state<Log>({
+  let log = $state<LogIn>({
     time: '',
     mood: null,
     sleepHours: null,
@@ -42,7 +42,7 @@
     saving = true
     try {
       await createLog(log)
-      await goto('/journal')
+      await goto('/log')
     } finally {
       saving = false
     }

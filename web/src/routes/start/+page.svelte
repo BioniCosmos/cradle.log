@@ -1,7 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation'
   import { SendHorizontal } from '@lucide/svelte'
-  import { createJournal } from '#lib/api.ts'
   import Logo from '#lib/components/Logo.svelte'
   import { Button } from '#lib/components/ui/button/index.ts'
   import Wave from '#lib/components/Wave.svelte'
@@ -13,8 +12,9 @@
   let journal = $state('')
 
   async function create() {
-    await createJournal(journal)
-    await goto('/journal')
+    alert('TODO')
+    // await createJournal(journal)
+    // await goto('/log')
   }
 </script>
 

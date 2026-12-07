@@ -8,7 +8,7 @@
 
   const nav = [
     { path: '/start', title: 'Start' },
-    { path: '/journal', title: 'Journal' },
+    { path: '/log', title: 'Log' },
   ]
 </script>
 

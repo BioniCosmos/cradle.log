@@ -2,7 +2,7 @@ import ky from 'ky'
 
 const client = ky.create({ prefix: '/api' })
 
-export type Log = {
+export type LogIn = {
   time: string
   mood: number | null
   sleepHours: number | null
@@ -15,19 +15,45 @@ export type Log = {
   notes: string
 }
 
-export interface Disease {
-  id: number
-  diseases: string[]
-  symptoms: string[]
-  creation_time: string
+export type Log = {
+  date: Temporal.PlainDate
+  misc: LogMisc[]
+  sleep: LogSleep[]
 }
 
-export interface JournalUpdateParams {
-  diseases?: string[]
-  symptoms?: string[]
+export type LogMisc = {
+  time: Temporal.ZonedDateTime
+  mood: number
+  behaviours: string[]
+  notes: string
 }
 
-export function createLog(log: Log) {
+export type LogSleep = {
+  time: Temporal.ZonedDateTime
+  hours: number | null
+  quality: number | null
+}
+
+export type RawLog = {
+  date: string
+  misc: RawLogMisc[]
+  sleep: RawLogSleep[]
+}
+
+export type RawLogMisc = {
+  time: string
+  mood: number
+  behaviours: string[]
+  notes: string
+}
+
+export type RawLogSleep = {
+  time: string
+  hours: number | null
+  quality: number | null
+}
+
+export function createLog(log: LogIn) {
   return client.post('/log', {
     json: {
       ...log,
@@ -36,18 +62,11 @@ export function createLog(log: Log) {
   })
 }
 
-export function createJournal(journal: string) {
-  return client.post('/journal', { json: journal })
-}
-
-export function queryJournals() {
-  return client.get('/journal').json<Disease[]>()
-}
-
-export function updateJournal(id: number, params: JournalUpdateParams) {
-  return client.patch(`/journal/${id}`, { json: params })
-}
-
-export function deleteJournal(id: number) {
-  return client.delete(`/journal/${id}`)
+export async function queryLogs(): Promise<Log[]> {
+  let logs = await client.get('/log').json<RawLog[]>()
+  return logs.map(({ date, misc, sleep }) => ({
+    date: Temporal.PlainDate.from(date),
+    misc: misc.map(({ time, ...rest }) => ({ ...rest, time: Temporal.ZonedDateTime.from(time) })),
+    sleep: sleep.map(({ time, ...rest }) => ({ ...rest, time: Temporal.ZonedDateTime.from(time) })),
+  }))
 }
