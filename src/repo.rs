@@ -68,7 +68,7 @@ pub mod log {
               COALESCE(misc.date, sleep.date) AS "date!: _",
               COALESCE(misc.records, CAST('[]' AS json)) AS "misc!: _",
               COALESCE(sleep.records, CAST('[]' AS json)) AS "sleep!: _"
-            FROM misc FULL JOIN sleep ON misc.date = sleep.date ORDER BY 1;
+            FROM misc FULL JOIN sleep ON misc.date = sleep.date ORDER BY 1 DESC
             "#,
         )
         .fetch_all(db)
