@@ -15,6 +15,19 @@ pub mod log {
 
     #[instrument(err, skip(ctx))]
     pub async fn create(ctx: &Context, params: LogIn) -> Result<()> {
+        if params.mood.is_none()
+            && params.sleep_hours.is_none()
+            && params.sleep_quality.is_none()
+            && params.behaviours.is_empty()
+            // && params.disease.is_none()
+            // && params.symptoms.is_none()
+            // && params.pain.is_none()
+            // && params.medication.is_none()
+            && params.notes.is_empty()
+        {
+            return Err(anyhow::Error::new(Error::Empty));
+        }
+
         let time = params.time.timestamp().to_sqlx();
         let tz = params
             .time
@@ -96,5 +109,18 @@ pub mod log {
             })
             .collect();
         Ok(logs)
+    }
+
+    #[derive(Debug)]
+    pub enum Error {
+        Empty,
+    }
+    impl std::error::Error for Error {}
+    impl std::fmt::Display for Error {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                Error::Empty => write!(f, "empty log"),
+            }
+        }
     }
 }

@@ -40,6 +40,11 @@ pub struct Error(anyhow::Error);
 
 impl IntoResponse for Error {
     fn into_response(self) -> Response {
+        if let Some(e) = self.0.downcast_ref::<svc::log::Error>()
+            && matches!(e, svc::log::Error::Empty)
+        {
+            return (StatusCode::UNPROCESSABLE_ENTITY, e.to_string()).into_response();
+        }
         error!("unexpected error: {:?}", self.0);
         StatusCode::INTERNAL_SERVER_ERROR.into_response()
     }

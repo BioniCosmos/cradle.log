@@ -36,9 +36,26 @@
     notes: '',
   })
   let saving = $state(false)
+  let emptyError = $state(false)
+  const empty = $derived(
+    !log.mood &&
+      !log.sleepHours &&
+      !log.sleepQuality &&
+      log.behaviours.length === 0 &&
+      // !log.disease &&
+      // !log.symptoms &&
+      // !log.medication &&
+      // !log.pain &&
+      !log.notes.trim(),
+  )
 
   const save: EventHandler<SubmitEvent, HTMLFormElement> = async function save(e) {
     e.preventDefault()
+    if (empty) {
+      emptyError = true
+      return
+    }
+    emptyError = false
     saving = true
     try {
       await createLog(log)
@@ -54,7 +71,7 @@
   }
 </script>
 
-<Drawer.Root>
+<Drawer.Root onOpenChange={() => (emptyError = false)}>
   <Drawer.Trigger>
     {#snippet child({ props })}
       <Button
@@ -161,6 +178,9 @@
       </Field.Group>
     </form>
     <Drawer.Footer>
+      {#if emptyError && empty}
+        <Field.Error>Fill in at least one field before saving.</Field.Error>
+      {/if}
       <Button type="submit" form="record" disabled={saving}>Save record</Button>
     </Drawer.Footer>
   </Drawer.Content>
