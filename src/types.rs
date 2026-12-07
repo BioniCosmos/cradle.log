@@ -9,7 +9,7 @@ pub struct Context {
 }
 
 pub struct MiscIn<'a> {
-    pub mood: i16,
+    pub mood: Option<i16>,
     pub behaviours: Vec<String>,
     pub notes: String,
     pub time: Timestamp,
@@ -18,7 +18,7 @@ pub struct MiscIn<'a> {
 
 pub struct Misc {
     pub id: Uuid,
-    pub mood: i16,
+    pub mood: Option<i16>,
     pub behaviours: Vec<String>,
     pub notes: String,
     pub time: Timestamp,
@@ -27,7 +27,7 @@ pub struct Misc {
 }
 
 pub struct SleepIn<'a> {
-    pub hours: Option<f32>,
+    pub hours: f32,
     pub quality: Option<i16>,
     pub source: SleepSource,
     pub time: Timestamp,
@@ -36,7 +36,7 @@ pub struct SleepIn<'a> {
 
 pub struct Sleep {
     pub id: Uuid,
-    pub hours: Option<f32>,
+    pub hours: f32,
     pub quality: Option<i16>,
     pub source: SleepSource,
     pub time: Timestamp,
@@ -61,7 +61,7 @@ pub struct LogRow {
 pub struct LogRowMisc {
     pub time: Timestamp,
     pub tz: String,
-    pub mood: i16,
+    pub mood: Option<i16>,
     pub behaviours: Vec<String>,
     pub notes: String,
 }
@@ -70,7 +70,7 @@ pub struct LogRowMisc {
 pub struct LogRowSleep {
     pub time: Timestamp,
     pub tz: String,
-    pub hours: Option<f32>,
+    pub hours: f32,
     pub quality: Option<i16>,
 }
 
@@ -78,7 +78,7 @@ pub struct LogRowSleep {
 #[serde(rename_all = "camelCase")]
 pub struct LogIn {
     pub time: ZonedDateTime,
-    pub mood: i16,
+    pub mood: Option<i16>,
     pub sleep_hours: Option<f32>,
     pub sleep_quality: Option<i16>,
     pub behaviours: Vec<String>,
@@ -99,7 +99,7 @@ pub struct Log {
 #[derive(Serialize)]
 pub struct LogMisc {
     pub time: ZonedDateTime,
-    pub mood: i16,
+    pub mood: Option<i16>,
     pub behaviours: Vec<String>,
     pub notes: String,
 }
@@ -107,6 +107,6 @@ pub struct LogMisc {
 #[derive(Serialize)]
 pub struct LogSleep {
     pub time: ZonedDateTime,
-    pub hours: Option<f32>,
+    pub hours: f32,
     pub quality: Option<i16>,
 }

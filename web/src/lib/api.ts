@@ -23,14 +23,14 @@ export type Log = {
 
 export type LogMisc = {
   time: Temporal.ZonedDateTime
-  mood: number
+  mood: number | null
   behaviours: string[]
   notes: string
 }
 
 export type LogSleep = {
   time: Temporal.ZonedDateTime
-  hours: number | null
+  hours: number
   quality: number | null
 }
 
@@ -42,14 +42,14 @@ export type RawLog = {
 
 export type RawLogMisc = {
   time: string
-  mood: number
+  mood: number | null
   behaviours: string[]
   notes: string
 }
 
 export type RawLogSleep = {
   time: string
-  hours: number | null
+  hours: number
   quality: number | null
 }
 

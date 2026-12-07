@@ -60,8 +60,10 @@
                 {@render clock(misc.time)}
                 <div class="space-y-2 rounded-xl bg-muted/50 p-2.5">
                   <div class="inline-grid grid-cols-[max-content_auto] items-center gap-2">
-                    <span class="text-muted-foreground">Mood</span>
-                    {@render dots(misc.mood, 5)}
+                    {#if misc.mood !== null}
+                      <span class="text-muted-foreground">Mood</span>
+                      {@render dots(misc.mood, 5)}
+                    {/if}
                     {#if misc.behaviours.length > 0}
                       <span class="text-muted-foreground">Behaviours</span>
                       <ul class="flex gap-1 font-semibold text-secondary-foreground">

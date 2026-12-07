@@ -88,7 +88,7 @@
         </Field.Field>
         <Field.Field>
           <Field.Label for="mood">Mood</Field.Label>
-          <Rating id="mood" bind:value={log.mood} max={5} required />
+          <Rating id="mood" bind:value={log.mood} max={5} />
         </Field.Field>
         <Field.Field>
           <Field.Label for="sleep-hours">Sleep hours</Field.Label>
@@ -98,6 +98,7 @@
             min="0"
             max="24"
             step="0.5"
+            required={log.sleepQuality !== null}
             bind:value={log.sleepHours}
           />
         </Field.Field>

@@ -35,11 +35,11 @@ pub mod log {
             },
         )
         .await?;
-        if params.sleep_hours.is_some() || params.sleep_quality.is_some() {
+        if let Some(hours) = params.sleep_hours {
             repo::sleep::create(
                 tx.as_mut(),
                 SleepIn {
-                    hours: params.sleep_hours,
+                    hours,
                     quality: params.sleep_quality,
                     source: Default::default(),
                     time,
