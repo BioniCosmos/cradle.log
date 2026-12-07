@@ -7,7 +7,7 @@ export type LogIn = {
   mood: number | null
   sleepHours: number | null
   sleepQuality: number | null
-  behaviors: string[]
+  behaviours: string[]
   disease?: string
   symptoms?: string
   pain?: number | null

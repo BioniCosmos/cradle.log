@@ -13,7 +13,7 @@
   import { Input } from '#lib/components/ui/input/index.ts'
   import { Textarea } from '#lib/components/ui/textarea/index.ts'
 
-  const behaviors = [
+  const behaviours = [
     { value: 'late-night', label: 'Late night' },
     { value: 'alcohol', label: 'Alcohol' },
     { value: 'caffeine', label: 'Caffeine' },
@@ -28,7 +28,7 @@
     mood: null,
     sleepHours: null,
     sleepQuality: null,
-    behaviors: [],
+    behaviours: [],
     // disease: '',
     // symptoms: '',
     pain: null,
@@ -106,15 +106,15 @@
           <Rating id="sleep-quality" bind:value={log.sleepQuality} max={5} />
         </Field.Field>
         <Field.Set>
-          <Field.Legend variant="label">Behaviors</Field.Legend>
-          <CheckboxPrimitive.Group bind:value={log.behaviors}>
+          <Field.Legend variant="label">Behaviours</Field.Legend>
+          <CheckboxPrimitive.Group bind:value={log.behaviours}>
             {#snippet child({ props })}
               <Field.Group class="flex-row" {...props}>
-                {#each behaviors as behavior}
+                {#each behaviours as behaviour}
                   <Field.Field orientation="horizontal" class="w-fit">
-                    <Checkbox id={behavior.value} value={behavior.value} />
-                    <Field.Label for={behavior.value} class="font-normal">
-                      {behavior.label}
+                    <Checkbox id={behaviour.value} value={behaviour.value} />
+                    <Field.Label for={behaviour.value} class="font-normal">
+                      {behaviour.label}
                     </Field.Label>
                   </Field.Field>
                 {/each}

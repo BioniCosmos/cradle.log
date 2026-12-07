@@ -28,7 +28,7 @@ pub mod log {
             tx.as_mut(),
             MiscIn {
                 mood: params.mood,
-                behaviours: params.behaviors,
+                behaviours: params.behaviours,
                 notes: params.notes,
                 time,
                 tz,

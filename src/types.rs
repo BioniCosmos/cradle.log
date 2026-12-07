@@ -81,7 +81,7 @@ pub struct LogIn {
     pub mood: i16,
     pub sleep_hours: Option<f32>,
     pub sleep_quality: Option<i16>,
-    pub behaviors: Vec<String>,
+    pub behaviours: Vec<String>,
     pub disease: Option<String>,
     pub symptoms: Option<String>,
     pub pain: Option<i16>,
