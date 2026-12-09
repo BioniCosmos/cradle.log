@@ -32,7 +32,7 @@ CREATE TABLE episodes (
 CREATE TABLE condition (
   id uuid DEFAULT uuidv7() PRIMARY KEY,
   symptoms text[] NOT NULL CHECK (symptoms <> '{}'),
-  pain smallint CHECK (pain BETWEEN 1 AND 10),
+  pain smallint NOT NULL CHECK (pain BETWEEN 1 AND 10),
   episode_id uuid NOT NULL REFERENCES episodes ON DELETE CASCADE,
   time timestamptz NOT NULL,
   tz text NOT NULL,
@@ -46,5 +46,6 @@ CREATE TABLE care (
   episode_id uuid NOT NULL REFERENCES episodes ON DELETE CASCADE,
   time timestamptz NOT NULL,
   tz text NOT NULL,
-  date date NOT NULL GENERATED ALWAYS AS (CAST(time AT TIME ZONE tz AS date)) STORED
+  date date NOT NULL GENERATED ALWAYS AS (CAST(time AT TIME ZONE tz AS date)) STORED,
+  CHECK (medications <> '{}' OR treatments <> '{}')
 );
