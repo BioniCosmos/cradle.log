@@ -8,11 +8,16 @@ export type LogIn = {
   sleepHours: number | null
   sleepQuality: number | null
   behaviours: string[]
-  disease?: string
-  symptoms?: string
-  pain?: number | null
-  medication?: string
+  illnesses: IllnessIn[]
   notes: string
+}
+
+export type IllnessIn = {
+  diseases: string[]
+  symptoms: string[]
+  medications: string[]
+  treatments: string[]
+  pain: number | null
 }
 
 export type Log = {

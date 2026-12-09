@@ -19,13 +19,15 @@ pub mod log {
             && params.sleep_hours.is_none()
             && params.sleep_quality.is_none()
             && params.behaviours.is_empty()
-            // && params.disease.is_none()
-            // && params.symptoms.is_none()
-            // && params.pain.is_none()
-            // && params.medication.is_none()
-            && params.notes.is_empty()
+            && params.illnesses.is_empty()
+            && params.notes.trim().is_empty()
         {
             return Err(anyhow::Error::new(Error::Empty));
+        }
+        if params.illnesses.iter().any(|x| {
+            !x.symptoms.is_empty() && x.pain.is_none() || x.pain.is_some() && x.symptoms.is_empty()
+        }) {
+            return Err(anyhow::Error::new(Error::IncompleteCondition));
         }
 
         let time = params.time.timestamp().to_sqlx();
@@ -34,20 +36,22 @@ pub mod log {
             .time_zone()
             .iana_name()
             .context("invalid time format")?;
-
         let mut tx = ctx.db.begin().await?;
 
-        repo::misc::create(
-            tx.as_mut(),
-            MiscIn {
-                mood: params.mood,
-                behaviours: params.behaviours,
-                notes: params.notes,
-                time,
-                tz,
-            },
-        )
-        .await?;
+        if params.mood.is_some() || !params.behaviours.is_empty() || !params.notes.trim().is_empty()
+        {
+            repo::misc::create(
+                tx.as_mut(),
+                MiscIn {
+                    mood: params.mood,
+                    behaviours: params.behaviours,
+                    notes: params.notes,
+                    time,
+                    tz,
+                },
+            )
+            .await?;
+        }
         if let Some(hours) = params.sleep_hours {
             repo::sleep::create(
                 tx.as_mut(),
@@ -61,6 +65,7 @@ pub mod log {
             )
             .await?;
         }
+        repo::illness::create(&mut tx, &params.illnesses, time, tz).await?;
 
         tx.commit().await?;
         Ok(())
@@ -114,12 +119,15 @@ pub mod log {
     #[derive(Debug)]
     pub enum Error {
         Empty,
+        IncompleteCondition,
     }
     impl std::error::Error for Error {}
     impl std::fmt::Display for Error {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            use Error::*;
             match self {
-                Error::Empty => write!(f, "empty log"),
+                Empty => write!(f, "empty log"),
+                IncompleteCondition => write!(f, "incomplete condition"),
             }
         }
     }

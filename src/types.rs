@@ -82,11 +82,17 @@ pub struct LogIn {
     pub sleep_hours: Option<f32>,
     pub sleep_quality: Option<i16>,
     pub behaviours: Vec<String>,
-    pub disease: Option<String>,
-    pub symptoms: Option<String>,
-    pub pain: Option<i16>,
-    pub medication: Option<String>,
+    pub illnesses: Vec<IllnessIn>,
     pub notes: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct IllnessIn {
+    pub diseases: Vec<String>,
+    pub symptoms: Vec<String>,
+    pub medications: Vec<String>,
+    pub treatments: Vec<String>,
+    pub pain: Option<i16>,
 }
 
 #[derive(Serialize)]

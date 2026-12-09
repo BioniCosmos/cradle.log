@@ -1,11 +1,12 @@
 <script lang="ts">
   import { goto } from '$app/navigation'
-  import { ClipboardList } from '@lucide/svelte'
+  import { ClipboardList, Plus, X } from '@lucide/svelte'
   import { Checkbox as CheckboxPrimitive } from 'bits-ui'
   import type { Attachment } from 'svelte/attachments'
   import type { EventHandler } from 'svelte/elements'
-  import { createLog, type LogIn } from '#lib/api.ts'
+  import { createLog, type IllnessIn, type LogIn } from '#lib/api.ts'
   import Rating from '#lib/components/Rating.svelte'
+  import TagInput from '#lib/components/TagInput.svelte'
   import { Button } from '#lib/components/ui/button/index.ts'
   import { Checkbox } from '#lib/components/ui/checkbox/index.ts'
   import * as Drawer from '#lib/components/ui/drawer/index.ts'
@@ -23,29 +24,33 @@
     { value: 'irregular-meals', label: 'Irregular meals' },
     { value: 'stress', label: 'Stress' },
   ]
+  function emptyIllness(): IllnessIn {
+    return { diseases: [], symptoms: [], medications: [], treatments: [], pain: null }
+  }
   let log = $state<LogIn>({
     time: '',
     mood: null,
     sleepHours: null,
     sleepQuality: null,
     behaviours: [],
-    // disease: '',
-    // symptoms: '',
-    pain: null,
-    // medication: '',
+    illnesses: [],
     notes: '',
   })
   let saving = $state(false)
   let emptyError = $state(false)
   const empty = $derived(
-    !log.mood &&
-      !log.sleepHours &&
-      !log.sleepQuality &&
+    log.mood === null &&
+      log.sleepHours === null &&
+      log.sleepQuality === null &&
       log.behaviours.length === 0 &&
-      // !log.disease &&
-      // !log.symptoms &&
-      // !log.medication &&
-      // !log.pain &&
+      log.illnesses.every(
+        (illness) =>
+          illness.diseases.length === 0 &&
+          illness.symptoms.length === 0 &&
+          illness.medications.length === 0 &&
+          illness.treatments.length === 0 &&
+          illness.pain === null,
+      ) &&
       !log.notes.trim(),
   )
 
@@ -144,31 +149,59 @@
         <Field.Set>
           <Field.Legend>Illness</Field.Legend>
           <Field.Description>Any noticeable discomfort?</Field.Description>
-          <Field.Group>
-            <Field.Field>
-              <Field.Label for="disease">Known disease</Field.Label>
-              <Input id="disease" bind:value={log.disease} />
-              <Field.Description>
-                Only if you already know what it is — e.g. hypertension, upper respiratory
-                infection. Leave blank if you're not sure.
-              </Field.Description>
-            </Field.Field>
-            <Field.Field>
-              <Field.Label for="symptoms">Symptoms</Field.Label>
-              <Input id="symptoms" bind:value={log.symptoms} />
-              <Field.Description>
-                What you actually feel — e.g. headache, nausea, sore throat, fever.
-              </Field.Description>
-            </Field.Field>
-            <Field.Field>
-              <Field.Label for="medication">Medication</Field.Label>
-              <Input id="medication" bind:value={log.medication} />
-            </Field.Field>
-            <Field.Field>
-              <Field.Label for="pain">Pain level</Field.Label>
-              <Rating id="pain" bind:value={log.pain} max={10} />
-            </Field.Field>
-          </Field.Group>
+          {#each log.illnesses as illness, i}
+            <Field.Group class="rounded-lg bg-muted/50 p-4">
+              <div class="flex items-center justify-between">
+                <span
+                  class="flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground"
+                  >{i + 1}</span
+                >
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-sm"
+                  onclick={() => log.illnesses.splice(i, 1)}
+                >
+                  <X />
+                </Button>
+              </div>
+              <Field.Field>
+                <Field.Label for="illness-{i}-disease">Confirmed disease</Field.Label>
+                <TagInput id="illness-{i}-disease" bind:value={illness.diseases} />
+                <Field.Description>
+                  Only if you have already confirmed what it is — e.g. hypertension, upper
+                  respiratory infection. Leave blank if you're not sure.
+                </Field.Description>
+              </Field.Field>
+              {@const required = illness.symptoms.length !== 0 || illness.pain !== null}
+              <Field.Field>
+                <Field.Label for="illness-{i}-symptoms">Symptoms</Field.Label>
+                <TagInput id="illness-{i}-symptoms" bind:value={illness.symptoms} {required} />
+              </Field.Field>
+              <Field.Field>
+                <Field.Label for="illness-{i}-pain">Pain level</Field.Label>
+                <Rating id="illness-{i}-pain" bind:value={illness.pain} max={10} {required} />
+              </Field.Field>
+              <Field.Field>
+                <Field.Label for="illness-{i}-medication">Medication</Field.Label>
+                <TagInput id="illness-{i}-medication" bind:value={illness.medications} />
+              </Field.Field>
+              <Field.Field>
+                <Field.Label for="illness-{i}-treatments">Treatments</Field.Label>
+                <TagInput id="illness-{i}-treatments" bind:value={illness.treatments} />
+              </Field.Field>
+            </Field.Group>
+          {/each}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            class="w-fit"
+            onclick={() => log.illnesses.push(emptyIllness())}
+          >
+            <Plus data-icon="inline-start" />
+            Add
+          </Button>
         </Field.Set>
         <Field.Separator />
         <Field.Field>

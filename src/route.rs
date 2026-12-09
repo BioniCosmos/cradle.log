@@ -40,8 +40,9 @@ pub struct Error(anyhow::Error);
 
 impl IntoResponse for Error {
     fn into_response(self) -> Response {
+        use svc::log::Error::*;
         if let Some(e) = self.0.downcast_ref::<svc::log::Error>()
-            && matches!(e, svc::log::Error::Empty)
+            && matches!(e, Empty | IncompleteCondition)
         {
             return (StatusCode::UNPROCESSABLE_ENTITY, e.to_string()).into_response();
         }

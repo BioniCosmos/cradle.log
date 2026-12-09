@@ -1,7 +1,9 @@
 use anyhow::{Error, Result};
-use sqlx::{PgExecutor, query, query_as};
+use jiff_sqlx::Timestamp;
+use sqlx::{PgConnection, PgExecutor, QueryBuilder, query, query_as};
+use uuid::Uuid;
 
-use crate::types::{LogRow, MiscIn, SleepIn};
+use crate::types::{IllnessIn, LogRow, MiscIn, SleepIn};
 
 pub mod misc {
     use super::*;
@@ -36,6 +38,58 @@ pub mod sleep {
         )
         .execute(db)
         .await?;
+        Ok(())
+    }
+}
+
+pub mod illness {
+    use super::*;
+
+    pub async fn create(
+        db: &mut PgConnection,
+        xs: &[IllnessIn],
+        time: Timestamp,
+        tz: &str,
+    ) -> Result<()> {
+        if xs.is_empty() {
+            return Ok(());
+        }
+
+        let ids: Vec<Uuid> =
+            QueryBuilder::new("INSERT INTO episodes (diseases, status, start_time, tz) ")
+                .push_values(xs, |mut row, x| {
+                    row.push_bind(&x.diseases)
+                        .push_bind("active")
+                        .push_bind(time)
+                        .push_bind(tz);
+                })
+                .push(" RETURNING id")
+                .build_query_scalar()
+                .fetch_all(db.as_mut())
+                .await?;
+        QueryBuilder::new("INSERT INTO condition (symptoms, pain, episode_id, time, tz) ")
+            .push_values(xs.iter().zip(&ids), |mut row, (x, id)| {
+                row.push_bind(&x.symptoms)
+                    .push_bind(x.pain)
+                    .push_bind(id)
+                    .push_bind(time)
+                    .push_bind(tz);
+            })
+            .build()
+            .execute(db.as_mut())
+            .await?;
+        QueryBuilder::new("INSERT INTO care (medications, treatments, episode_id, time, tz) ")
+            .push_values(xs.iter().zip(&ids), |mut row, (x, id)| {
+                row.push_bind(&x.medications)
+                    .push_bind(&x.treatments)
+                    .push_bind(id)
+                    .push_bind(time)
+                    .push_bind(tz);
+            })
+            .build()
+            .execute(db.as_mut())
+            .await?;
+
         Ok(())
     }
 }

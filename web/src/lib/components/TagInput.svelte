@@ -41,7 +41,7 @@
   ]}
 >
   {#each value as tag}
-    <Badge variant="secondary">{tag}</Badge>
+    <Badge class="rounded-md">{tag}</Badge>
   {/each}
   <input
     {id}
